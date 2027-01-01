@@ -1,4 +1,4 @@
-# Kayzee XP room: procedural Blender scene -> preview render / lightmap bake + glTF export.
+# Satya XP room: procedural Blender scene -> preview render / lightmap bake + glTF export.
 # Run: Blender --background --factory-startup --python build_room.py -- preview|bake
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Euler
@@ -354,7 +354,7 @@ for i, (txt, m, dx, dz, rz) in enumerate([("hire me :)", sticky, 0.17, 0.33, -0.
 # SU lanyard hanging off the monitor's left corner
 S(bez('lanyard', [(MX - CW / 2 + 0.01, MY - 0.06, MZ + CH - 0.005), (MX - CW / 2 - 0.02, MY - 0.17, MZ + CH * 0.55), (MX - CW / 2 + 0.03, MY - 0.17, MZ + CH * 0.35), (MX - CW / 2 + 0.04, MY - 0.06, MZ + CH - 0.01)], 0.004, lanyard))
 S(box('lanyard_card', (0.055, 0.004, 0.08), (MX - CW / 2 + 0.005, MY - 0.175, MZ + CH * 0.30), card, bevel=0.003, rot=(0, 0.12, 0)))
-S(text_mesh('lanyard_text', "DkIT SU", 0.011, (MX - CW / 2 + 0.005, MY - 0.178, MZ + CH * 0.32), (R90, 0.12, 0), lanyard))
+S(text_mesh('lanyard_text', "SATYA", 0.011, (MX - CW / 2 + 0.005, MY - 0.178, MZ + CH * 0.32), (R90, 0.12, 0), lanyard))
 # plant on the window sill: real curved leaves on stems, terracotta pot with rim and soil
 soil = mat('soil', (0.12, 0.08, 0.05), 0.95)
 stem = mat('stem', (0.20, 0.38, 0.12), 0.6)

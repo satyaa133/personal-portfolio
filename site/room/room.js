@@ -1,4 +1,4 @@
-// Kayzee XP: the room. The look is a film-quality Blender (Cycles) render projected back onto the real 3D
+// Satya XP: the room. The look is a film-quality Blender (Cycles) render projected back onto the real 3D
 // geometry from two viewpoints (the seat, and a close-up in front of the monitor), so the camera can drift,
 // push in and park on the CRT, where the live site takes over the glass.
 import * as THREE from 'three';
@@ -53,6 +53,38 @@ const [meta, gltf, texA] = await Promise.all([
   loadTex('/room/projA.jpg').then((t) => { prog.a = 1; showP(); return t; }),
 ]);
 
+const THEME_NAMES = ['day', 'sunset', 'night'];
+function timeTheme() {
+  const forced = String(params.get('tod') || '').toLowerCase();
+  if (THEME_NAMES.includes(forced)) return forced;
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 20) return 'sunset';
+  return 'night';
+}
+let roomTheme = timeTheme();
+const THEME = {
+  day: { color: [1, 1, 1], exposure: 1, beam: 1, dust: 1, glow: 1, background: 0x140c07 },
+  sunset: { color: [1.08, 0.79, 0.58], exposure: 0.78, beam: 0.72, dust: 0.82, glow: 1.28, background: 0x24100d },
+  night: { color: [0.48, 0.58, 0.92], exposure: 0.46, beam: 0.18, dust: 0.42, glow: 1.62, background: 0x050912 },
+};
+let themeState = THEME[roomTheme];
+document.documentElement.dataset.tod = roomTheme;
+scene.background.setHex(themeState.background);
+function applyRoomTheme(name) {
+  if (!THEME[name]) return;
+  roomTheme = name;
+  themeState = THEME[name];
+  document.documentElement.dataset.tod = name;
+  scene.background.setHex(themeState.background);
+  roomMat.uniforms.uTheme.value.set(...themeState.color);
+  roomMat.uniforms.uExposure.value = themeState.exposure;
+  beamMat.uniforms.uStrength.value = Number(params.get('beam') || 0.05) * themeState.beam;
+  dustMat.uniforms.uStrength.value = themeState.dust;
+  glowMat.uniforms.uStrength.value = themeState.glow;
+  try { localStorage.setItem('kz.room-tod', name); } catch (_) {}
+}
+
 function projector(c) {
   const cam = new THREE.PerspectiveCamera(c.fov, 1, PN, PF);
   cam.position.copy(B(c.pos)); cam.up.copy(B(c.up)); cam.lookAt(B(c.pos).add(B(c.fwd)));
@@ -65,14 +97,15 @@ const roomMat = new THREE.ShaderMaterial({
   uniforms: { tA: { value: texA }, tAoff: { value: texA }, tB: { value: texA }, uVPa: { value: projA.vp }, uVPb: { value: projB.vp }, tDa: { value: null }, tDb: { value: null },
               uCa: { value: projA.cam.position.clone() }, uCb: { value: projB.cam.position.clone() },
               uMixB: { value: 0 }, uHasB: { value: 0 }, uLamp: { value: 1 }, uHasOff: { value: 0 },
-              uLip: { value: 0 }, uScrC: { value: new THREE.Vector3() }, uScrH: { value: new THREE.Vector2(1, 1) },
+              uLip: { value: 0 }, uTheme: { value: new THREE.Vector3(...themeState.color) }, uExposure: { value: themeState.exposure },
+              uScrC: { value: new THREE.Vector3() }, uScrH: { value: new THREE.Vector2(1, 1) },
               uB0: { value: Number(params.get('b0') || 0.004) }, uBs: { value: Number(params.get('bs') || 1.1) } },
   vertexShader: `
     uniform mat4 uVPa, uVPb; varying vec4 vPa, vPb; varying vec3 vW;
     void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vPa = uVPa * w; vPb = uVPb * w; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `
     uniform sampler2D tA, tAoff, tB, tDa, tDb; uniform float uMixB, uHasB, uLamp, uHasOff, uLip, uB0, uBs;
-    uniform vec3 uCa, uCb, uScrC; uniform vec2 uScrH; varying vec4 vPa, vPb; varying vec3 vW;
+    uniform vec3 uCa, uCb, uScrC, uTheme; uniform vec2 uScrH; uniform float uExposure; varying vec4 vPa, vPb; varying vec3 vW;
     float lin(float d){ return (2.0 * ${PN.toFixed(2)} * ${PF.toFixed(1)}) / (${(PF + PN).toFixed(2)} - (d * 2.0 - 1.0) * ${(PF - PN).toFixed(2)}); }
     // how much depth slack a surface needs: more when the projector sees it at a grazing angle, hardly any when face-on
     // (a small slack keeps thin things like the lamp arm and the lanyard from being painted onto whatever is behind them)
@@ -132,6 +165,7 @@ const roomMat = new THREE.ShaderMaterial({
         float k = (1.0 - smoothstep(0.007, 0.019, o)) * (1.0 - smoothstep(0.03, 0.07, abs(vW.z - uScrC.z)));
         col *= 1.0 - uLip * 0.80 * k;
       }
+      col *= uTheme * uExposure;
       gl_FragColor = vec4(col, 1.0);
     }`,
   side: THREE.DoubleSide,
@@ -149,7 +183,7 @@ function drawSaver(dt) {
   sv.x += sv.vx * dt; sv.y += sv.vy * dt;
   if (sv.x < 20 || sv.x > 1024 - 380) { sv.vx *= -1; sv.x = Math.max(20, Math.min(1024 - 380, sv.x)); sv.hue = (sv.hue + 67) % 360; }
   if (sv.y < 90 || sv.y > 768 - 40) { sv.vy *= -1; sv.y = Math.max(90, Math.min(768 - 40, sv.y)); sv.hue = (sv.hue + 67) % 360; }
-  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif'; g.fillText('Kayzee', sv.x, sv.y);
+  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif';   g.fillText('Satya', sv.x, sv.y);
   g.font = 'bold 44px Tahoma, Verdana, sans-serif'; g.fillStyle = '#fff'; g.fillText('xp', sv.x + 300, sv.y - 44);
 }
 function drawScreen(dt = 0.016) {
@@ -157,9 +191,9 @@ function drawScreen(dt = 0.016) {
   if (bootT < 0) return;
   if (saver && bootT > 4) { drawSaver(dt); return; }
   if (bootT < 3.4) {
-    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('Kayzee', 500, 400);
+    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('Satya', 500, 400);
     g.fillStyle = '#ff7a1a'; g.font = 'bold 60px Tahoma, Verdana, sans-serif'; g.fillText('xp', 735, 330);
-    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Kshitiz Mittal®', 318, 290);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Satya®', 318, 290);
     g.strokeStyle = '#b8b8b8'; g.lineWidth = 3; roundRect(392, 500, 240, 26, 8); g.stroke();
     const p = ((bootT * 0.62) % 1) * 300 - 50;
     for (let i = 0; i < 3; i++) {
@@ -225,7 +259,7 @@ const WIN = B([(W.x0 + W.x1) / 2, W.y - 0.04, (W.z0 + W.z1) / 2 + 0.1]);
 const BEAM_LEN = 2.6;
 const beamGroup = new THREE.Group();
 const beamMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uStrength: { value: Number(params.get('beam') || 0.05) } },
+  uniforms: { uTime: { value: 0 }, uStrength: { value: Number(params.get('beam') || 0.05) * themeState.beam } },
   vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
     uniform float uTime, uStrength; varying vec3 vP;
@@ -248,14 +282,14 @@ const beamMat = new THREE.ShaderMaterial({
 }
 // dust: only motes that sit inside the sunbeam (traced back to the window opening)
 const dustMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR } },
+  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uStrength: { value: themeState.dust } },
   vertexShader: `
-    attribute float seed; uniform float uTime, uDpr; varying float vA;
+    attribute float seed;     uniform float uTime, uDpr, uStrength; varying float vA;
     void main(){
       vec3 p = position;
       p.x += sin(uTime * 0.13 + seed) * 0.04; p.y += sin(uTime * 0.09 + seed * 1.7) * 0.05; p.z += cos(uTime * 0.11 + seed * 0.7) * 0.04;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vA = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.5 + fract(seed) * 1.3) + seed * 5.0));
+      vA = (0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.5 + fract(seed) * 1.3) + seed * 5.0))) * uStrength;
       gl_PointSize = (1.4 + fract(seed * 3.1) * 2.2) * uDpr * (1.3 / -mv.z);
       gl_Position = projectionMatrix * mv;
     }`,
@@ -278,13 +312,13 @@ const dustMat = new THREE.ShaderMaterial({
 }
 // fairy lights: soft twinkling glow on each bulb
 const glowMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uParty: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uParty: { value: 0 }, uStrength: { value: themeState.glow } },
   vertexShader: `
     attribute float seed; uniform float uTime, uDpr; varying float vA; varying float vS;
     void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vS = seed;
       vA = 0.55 + 0.45 * sin(uTime * (0.7 + fract(seed) * 1.6) + seed * 9.0);
       gl_PointSize = 26.0 * uDpr * (1.6 / -mv.z); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform float uParty, uTime; varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.2) * vA * 0.55 * (1.0 + uParty * 1.6);
+  fragmentShader: `  uniform float uParty, uTime, uStrength; varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.2) * vA * 0.55 * (1.0 + uParty * 1.6) * uStrength;
       vec3 c = mix(vec3(1.0, 0.70, 0.36), 0.5 + 0.5 * cos(6.2832 * (vS * 0.37 + uTime * 0.7 + vec3(0.0, 0.33, 0.67))), uParty); gl_FragColor = vec4(c * a, a); }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
@@ -423,24 +457,24 @@ try { if (sessionStorage.getItem('kz.note') === '0') document.body.classList.add
 document.getElementById('note-x').addEventListener('click', (e) => { e.stopPropagation(); document.body.classList.add('note-off'); try { sessionStorage.setItem('kz.note', '0'); } catch (_) {} });
 
 const ART = [
-  { hot: 'poster_destress', src: 'poster-destress', t: 'It’s That Time of the Year', d: 'Pre-exam Destress campaign poster · DkIT Students’ Union' },
-  { hot: 'poster_ball', src: 'poster-ball', t: 'Enchanted Ball', d: 'Event poster · ESN DkIT' },
-  { hot: 'poster_reset', src: 'poster-reset', t: 'Reset in 60 seconds', d: 'Carousel cover · DkIT Students’ Union' },
-  { hot: 'drawing0', src: 'draw-2-breathe-in-a-box', t: 'Breathe in a box', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing1', src: 'draw-6-go-look-at-the-sky', t: 'Go look at the sky', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing2', src: 'draw-3-shake-it-out', t: 'Shake it out', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing3', src: 'draw-5-look-around', t: 'Look around', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing4', src: 'draw-8-do-it-together', t: 'Do it together', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'mags', src: 'mag-2-everything-due', t: 'Everything due', d: 'Slide from the Destress campaign' },
-  { src: 'mag-5-start-small', t: 'Start small', d: 'Slide from the Destress campaign' },
-  { src: 'mag-6-not-alone', t: 'Not alone', d: 'Slide from the Destress campaign' },
+  { hot: 'poster_destress', src: 'poster-destress', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
+  { hot: 'poster_ball', src: 'poster-ball', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
+  { hot: 'poster_reset', src: 'poster-reset', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
+  { hot: 'drawing0', src: 'draw-2-breathe-in-a-box', t: 'Creative work', d: 'Artwork displayed in the room' },
+  { hot: 'drawing1', src: 'draw-6-go-look-at-the-sky', t: 'Creative work', d: 'Artwork displayed in the room' },
+  { hot: 'drawing2', src: 'draw-3-shake-it-out', t: 'Creative work', d: 'Artwork displayed in the room' },
+  { hot: 'drawing3', src: 'draw-5-look-around', t: 'Creative work', d: 'Artwork displayed in the room' },
+  { hot: 'drawing4', src: 'draw-8-do-it-together', t: 'Creative work', d: 'Artwork displayed in the room' },
+  { hot: 'mags', src: 'mag-2-everything-due', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
+  { src: 'mag-5-start-small', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
+  { src: 'mag-6-not-alone', t: 'Portfolio artwork', d: 'Artwork displayed in the room' },
 ];
 // the radio plays in the room (it does not send you to the computer): clips of my playlist, out of the left speaker
 const radio = createRadio({ say: (m) => toast(m) });
 const ACT = {
   computer: { tip: COARSE ? 'Tap to power on' : 'Power on the computer', run: () => enter(false) },
   boombox: { tip: () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), run: () => { if (!radio.toggle()) toast('Radio off.'); hover = null; } },
-  lanyard: { tip: 'Students’ Union: see my résumé', run: () => enter(false, { id: 'resume' }) },
+  lanyard: { tip: 'See my résumé', run: () => enter(false, { id: 'resume' }) },
   note0: { tip: 'Get in touch', run: () => enter(false, { id: 'contact' }) },
   note1: { tip: 'call mum', run: () => toast('Done. She says hi.') },
   camera: { tip: 'See my projects', run: () => enter(false, { id: 'projects' }) },
@@ -450,14 +484,14 @@ const ACT = {
 ART.forEach((a, i) => { if (a.hot) ACT[a.hot] = { tip: a.t, run: () => openArt(i) }; });
 // easter eggs: small things around the room that answer back
 function getCv() {
-  const a = document.createElement('a'); a.href = '/room/Kshitiz_Mittal_CV.pdf'; a.download = 'Kshitiz_Mittal_CV.pdf'; a.target = '_blank'; a.rel = 'noopener';
+  const a = document.createElement('a'); a.href = '/room/Satya_CV.pdf'; a.download = 'Satya_CV.pdf'; a.target = '_blank'; a.rel = 'noopener';
   document.body.append(a); a.click(); a.remove(); seen('cv-download'); toast('CV.DOC saved to your downloads.');
 }
 let bearPokes = 0;
 Object.assign(ACT, {
   bear: { tip: 'Hello', run: () => toast(++bearPokes >= 5 ? 'Okay, okay. He likes you.' : 'He has sat through every draft.') },
   trophy: { tip: 'Trophy', run: () => toast('Awarded for most browser tabs open at once.') },
-  globe: { tip: 'Globe', run: () => toast('Arunachal Pradesh to Dundalk. Long commute.') },
+  globe: { tip: 'Globe', run: () => toast('Pune is where the edit happens.') },
   robot: { tip: 'Robot', run: () => { beep(); toast('BEEP. Portfolio compiled. Zero errors.'); } },
   alarm: { tip: 'What time is it?', run: () => toast(`It is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Good moment to send an interview invite.`) },
   mug: { tip: 'Mug', run: () => toast('Empty. A deadline must be close.') },
@@ -568,13 +602,12 @@ async function openLane() {
   if (laneBuilt) return; laneBuilt = true;
   const site = await siteP, st = site.settings || {}, body = document.getElementById('lane-body');
   body.textContent = '';
-  body.append(el('h1', null, st.displayName || 'Kshitiz Mittal'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
+  body.append(el('h1', null, st.displayName || 'Satya'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
   const row = el('div', 'row');
-  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Kshitiz_Mittal_CV.pdf'; cv.download = 'Kshitiz_Mittal_CV.pdf'; cv.target = '_blank'; cv.rel = 'noopener';
+  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Satya_CV.pdf'; cv.download = 'Satya_CV.pdf'; cv.target = '_blank'; cv.rel = 'noopener';
   cv.addEventListener('click', () => seen('cv-download'));
   row.append(cv);
   if (st.contactEmail) { const m = el('a', 'go', 'Email me'); m.href = 'mailto:' + st.contactEmail; row.append(m); }
-  if (st.linkedin) { const l = el('a', 'go', 'LinkedIn'); l.href = st.linkedin; l.target = '_blank'; l.rel = 'noopener'; row.append(l); }
   body.append(row, el('h2', null, 'Top work'));
   const list = el('div', 'cards');
   for (const p of (site.projects || []).filter((p) => p.visible !== false).slice(0, 3)) {
@@ -641,7 +674,7 @@ function ensureIframe(target) {
   try { localStorage.setItem('kz.seen', '1'); } catch (_) {}
   iframe = document.createElement('iframe');
   fitIframe(parseFloat(crt.style.width), parseFloat(crt.style.height));
-  iframe.src = siteUrl(target); iframe.title = 'Kayzee XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
+  iframe.src = siteUrl(target); iframe.title = 'Satya XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
   crt.prepend(iframe);
   setTimeout(() => { if (!siteReady) { siteReady = true; reveal(); } }, 9000);      // never leave the glass waiting for a slow load
 }
@@ -650,6 +683,10 @@ function reveal() {     // the live site goes on the glass only once it has draw
   if (queued) { tellSite(queued); queued = null; }
   crt.classList.add('on'); try { iframe.focus(); } catch (_) {}
   revealAt = performance.now(); kick();
+}
+function tellSiteTheme() {
+  if (!iframe) return;
+  try { iframe.contentWindow.postMessage({ kz: 'tod', value: roomTheme }, location.origin); } catch (_) {}
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
@@ -673,6 +710,7 @@ function enter(fast, target) {
   camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt();
   camera.up.copy(su); setFov(sf); camera.position.copy(sp); camera.quaternion.copy(sq); camera.updateMatrixWorld();
   ensureIframe(target);
+  setTimeout(tellSiteTheme, 1200);
   const f = ZF ? null : startFilm('in', fast ? 2.4 : 1);
   zoom = { t0: performance.now(), dur: fast ? 800 : 2000, from: f ? camPos0.clone() : camera.position.clone(), fromLook: lookTarget.clone(), to: p.pos, toLook: p.look, upFrom: camUp.clone(), upTo: UP, fovFrom: roomFov(), fovTo: p.fov, dir: 'in', film: f };
   everZoomed = true; hit('update');
@@ -726,6 +764,14 @@ addEventListener('resize', () => {
   else if (zoom) { zoom.fovTo = zoom.dir === 'in' ? parkPose().fov : roomFov(); }
   kick();
 });
+
+setInterval(() => {
+  const next = timeTheme();
+  if (next !== roomTheme) {
+    applyRoomTheme(next);
+    tellSiteTheme();
+  }
+}, 60000);
 // the close-up render streams in behind the scenes; the zoom uses it as soon as it is there
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);

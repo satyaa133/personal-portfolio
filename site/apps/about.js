@@ -1,4 +1,4 @@
-// About Me: who Kshitiz is, at a glance, for recruiters.
+// About Me: who Satya is, at a glance, for recruiters.
 import { h, setupRoot, iconSVG } from './projects.kit.js';
 import resume from '../lib/resume-data.js';
 
@@ -37,7 +37,7 @@ export function drawPortrait(px = 96) {
   c.width = px * dpr; c.height = px * dpr;
   c.style.width = px + 'px'; c.style.height = px + 'px';
   c.setAttribute('role', 'img');
-  c.setAttribute('aria-label', 'Voxel portrait of Kshitiz holding a camera');
+  c.setAttribute('aria-label', 'Voxel portrait of Satya holding a camera');
   const g = c.getContext('2d');
   g.scale(dpr, dpr);
   // sky + hill backdrop
@@ -115,7 +115,6 @@ export default {
     const btnResume = h('button', { class: 'xp-btn default', type: 'button' }, h('span', { html: iconSVG('doc', 16) }), 'Open My Resume');
     const btnProjects = h('button', { class: 'xp-btn', type: 'button' }, h('span', { html: iconSVG('folder', 16) }), 'View My Projects');
     const btnContact = h('button', { class: 'xp-btn', type: 'button' }, h('span', { html: iconSVG('mail', 16) }), 'Contact Me');
-    const btnLinked = h('button', { class: 'xp-btn', type: 'button', hidden: true }, h('span', { html: iconSVG('linkedin', 16) }), 'LinkedIn');
     btnResume.addEventListener('click', () => ctx.openApp('resume'));
     btnProjects.addEventListener('click', () => ctx.openApp('projects'));
     btnContact.addEventListener('click', () => ctx.openApp('contact'));
@@ -132,7 +131,7 @@ export default {
           h('section', { class: 'ab-sec' }, h('h2', { text: 'About me' }), bioEl),
           h('section', { class: 'ab-sec' }, h('h2', { text: 'Highlights' }), h('div', { class: 'ab-cards' }, cards)),
           h('section', { class: 'ab-sec' }, h('h2', { text: 'Skills' }), h('ul', { class: 'ab-chips' }, chips)))),
-      h('footer', { class: 'ab-actions' }, btnResume, btnProjects, btnContact, btnLinked));
+      h('footer', { class: 'ab-actions' }, btnResume, btnProjects, btnContact));
 
     let alive = true;
     ctx.site.then((site) => {
@@ -143,10 +142,6 @@ export default {
       if (s.role) roleEl.textContent = s.role;
       if (s.location) locEl.lastChild.textContent = s.location;
       if (s.about) bioEl.textContent = s.about;
-      if (s.linkedin) {
-        btnLinked.hidden = false;
-        btnLinked.addEventListener('click', () => window.open(s.linkedin, '_blank', 'noopener'));
-      }
     }).catch(() => {});
 
     return {

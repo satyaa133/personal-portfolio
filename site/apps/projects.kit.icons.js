@@ -1,4 +1,4 @@
-// Kayzee XP apps kit: original glossy SVG icons (drawn for this project, not copied).
+// Satya XP apps kit: original glossy SVG icons (drawn for this project, not copied).
 // Every icon is authored on a 24x24 grid; ico(name, px) scales it.
 
 let uid = 0;
@@ -113,10 +113,6 @@ const ICONS = {
     <rect x="7.4" y="2.6" width="6.2" height="3.4" rx=".8" fill="#c9ccd2" stroke="#59606b" stroke-width=".8"/>
     <path d="M10.5 8.5h7.8l2.6 2.6v10H10.5z" fill="#fff" stroke="#6d7a8f" stroke-width=".8"/>
     <path d="M12.4 12.6h6M12.4 15h6M12.4 17.4h4" stroke="#9aa6bb" stroke-width=".8"/>`,
-  linkedin: (u) => `<defs>${lg(u + 'l', 0, 0, 0, 1, [[0, '#2b8de0'], [1, '#0a5aa8']])}</defs>
-    <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3.2" fill="url(#${u}l)" stroke="#084a8a" stroke-width=".8"/>
-    <circle cx="7.4" cy="7.2" r="1.7" fill="#fff"/><rect x="5.8" y="9.8" width="3.2" height="8.6" fill="#fff"/>
-    <path d="M11.2 9.8h3v1.3c.5-.9 1.6-1.6 3-1.6 2.3 0 3.1 1.4 3.1 3.9v5h-3.2v-4.5c0-1.1-.3-1.8-1.3-1.8s-1.5.8-1.5 1.8v4.5h-3.1z" fill="#fff"/>`,
   globe: (u) => `<defs>${rg(u + 'g', '.36', '.3', '.8', [[0, '#bfe6ff'], [.55, '#3c8fe0'], [1, '#174f9e']])}</defs>
     <circle cx="12" cy="12" r="9.6" fill="url(#${u}g)" stroke="#123f80" stroke-width=".9"/>
     <path d="M6.2 7.4c1.6-.4 2.4.6 3.8.2 1.2-.4 1.2 1.8 2.6 2 1 .2.6 2-1 2.4-1.4.4-.8 2.6-2.4 3.4-1.2.6-.6-2.2-1.8-2.8-1.4-.8-2.6-1.4-2.8-2.6.4-1.2.8-2.2 1.6-2.6zM14.6 5.2c1.2.2 2.6.8 3.6 2-.6.6-1.6.2-2.2 1-.4.6-1.6.4-1.6-.6 0-.8-.8-1.2.2-2.4zM15 13.4c1.4-.4 2.8.4 3.4 1.6-.4 1.4-1.4 2.6-2.6 3.2-.4-1.2-1.6-2.2-.8-4.8z" fill="#58c24a" stroke="#2a7a20" stroke-width=".5"/>

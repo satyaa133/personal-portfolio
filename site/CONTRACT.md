@@ -1,4 +1,4 @@
-# Kayzee XP: build contract (read this before editing anything)
+# Satya XP: build contract (read this before editing anything)
 
 Static site with plain ES modules. There is no bundler and no React. Three.js r187 is loaded through the importmap in `index.html`.
 Hosting is Vercel: static files plus serverless functions in `/api/*.js`. Local dev runs `node dev/server.mjs`, which
@@ -61,14 +61,14 @@ Core keeps a registry list in `apps/index.js` (core owns it): `['about','resume'
 `/?open=<id>` or `/?open=project:<projectId>` skips boot and login.
 
 ## Data
-`data/site.json` holds `{ settings: {displayName, nickname, role, location, about, contactEmail, linkedin, resumePdfUrl, spotifyPlaylist}, projects: [{id,title,category,year,description,url,type:'page'|'video'|'image',cover,visible}] }`.
+`data/site.json` holds `{ settings: {displayName, nickname, role, location, about, contactEmail, resumePdfUrl, spotifyPlaylist}, projects: [{id,title,category,year,description,url,type:'page'|'video'|'image',cover,visible}] }`.
 Read it through `ctx.site` only. The backend serves it from Vercel Blob in production.
 - `/api/spotify?playlist=<id or url>` returns `{name, owner, cover, tracks:[{title, artists, ms, uri}]}`. Fall back to `/data/playlist-snapshot.json`.
 - `/api/contact` takes a POST `{from, subject, message, website(honeypot)}` and returns `{ok:true}`, or `{ok:false, mailto}` when no email provider is configured.
 
 ## Originality rules (hard)
 - No Microsoft logos, Bliss photo, XP sounds, or copied icons or games.
-- No MS product names. Use these names: "Kayzee Explorer" (browser), "Media Player", "Mail", "Mines", "Solitaire", "Pinball", "Paint", "Notepad".
+- No MS product names. Use these names: "Satya Explorer" (browser), "Media Player", "Mail", "Mines", "Solitaire", "Pinball", "Paint", "Notepad".
 - All game art must be original.
 
 ## Quality

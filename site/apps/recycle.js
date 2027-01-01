@@ -3,55 +3,7 @@ import { h, setupRoot, menubar, toolbar, statusbar, sideBox, addressbar, msgbox,
 
 const BMP_NOISE = 'BM6\u00a0\u00a0\u00a0\u00a06\u00a0\u00a0(\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00ff\u00ff\u00ff\u00fe\u00fe\u00fc\u00ff\u00b0\u00b0\u00ff\u00ffjj\u00fd\u00f0\u00f0\u00ff\u00ff\u00ff\u00e0\u00e0';
 
-export const FILES = [
-  {
-    name: 'cv_final_FINAL_v7.doc', icon: 'doc', type: 'Document', size: '48 KB', from: 'C:\\My Documents', deleted: '14/09/2026 23:58',
-    text: `cv_final_FINAL_v7.doc
-=====================
-
-Version history (abridged)
-
-v1  Wrote a CV.
-v2  Moved my name two pixels to the left.
-v3  Replaced "hard-working" with "results-driven".
-v4  Replaced "results-driven" with "hard-working".
-v5  Exported it as cv_final.pdf
-v6  Found a typo in "attention to detial".
-v7  Final. Actually final. Final final.
-
-This one never got sent.
-The properly final version lives in My Resume on the desktop.
-`,
-  },
-  {
-    name: 'my first logo (2013).bmp', icon: 'bmp', type: 'Bitmap Image', size: '1.2 MB', from: 'C:\\My Pictures', deleted: '02/03/2025 10:12',
-    text: `${BMP_NOISE}${BMP_NOISE}
-
-[Notepad can't show pictures, which is probably for the best.]
-
-For the record: this was the very first LéFotugrapher logo, 2013.
-It had a lens flare, a drop shadow, a bevel, an outer glow
-and three different fonts. Possibly four.
-
-Taste has improved since. The lens flare is at peace now.
-`,
-  },
-  {
-    name: 'excuses_for_late_assignment.txt', icon: 'txt', type: 'Text Document', size: '1 KB', from: 'C:\\My Documents\\College', deleted: '28/04/2025 08:41',
-    text: `Excuses for a late assignment (draft)
--------------------------------------
-
-1. The drone needed charging.
-2. The drone needed charging again.
-3. I was colour grading the footage and lost track of time.
-4. My laptop picked tonight to install updates.
-5. I was busy writing a press release about the assignment.
-
-Status: deleted, never used.
-Turns out it's quicker to just hand the thing in.
-`,
-  },
-];
+export const FILES = [];
 
 export default {
   id: 'recycle',

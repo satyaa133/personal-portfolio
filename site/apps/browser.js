@@ -1,25 +1,25 @@
-// Kayzee Explorer: a period web browser that shows project pages in an iframe behind a fake address.
-// The real embed URL is never shown in the UI: the address bar and status bar only ever show kayzee.xp URLs.
+// Satya Explorer: a period web browser that shows project pages in an iframe behind a fake address.
+// The real embed URL is never shown in the UI: the address bar and status bar only ever show satya.xp URLs.
 import {
   h, setupRoot, menubar, toolbar, statusbar, addressbar, msgbox, popupMenu, iconSVG,
   embedSrc, fakeUrl, visibleProjects, detectType, openProject, thumbEl,
 } from './projects.kit.js';
 
-const HOME_URL = 'http://www.kayzee.xp/';
+const HOME_URL = 'http://www.satya.xp/';
 const LOAD_TIMEOUT = 15000;
 
 function parseAddress(raw, projects) {
   let s = String(raw || '').trim().toLowerCase();
   s = s.replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-  if (s === 'kayzee.xp' || s === 'kayzee.xp/projects' || s === 'kayzee.xp/index.html' || s === 'home' || s === 'about:home') return { kind: 'home' };
-  const m = s.match(/^kayzee\.xp\/projects\/([a-z0-9._-]+)$/);
+  if (s === 'satya.xp' || s === 'satya.xp/projects' || s === 'satya.xp/index.html' || s === 'home' || s === 'about:home') return { kind: 'home' };
+  const m = s.match(/^satya\.xp\/projects\/([a-z0-9._-]+)$/);
   if (m && projects.some((p) => p.id === m[1])) return { kind: 'project', id: m[1] };
   return { kind: 'error', address: String(raw || '').trim() };
 }
 
 export default {
   id: 'browser',
-  title: 'Kayzee Explorer',
+  title: 'Satya Explorer',
   icon: 'browser',
   size: [880, 600],
   minSize: [420, 300],
@@ -60,10 +60,10 @@ export default {
         })),
       ] },
       { label: '&Tools', items: [
-        { label: 'Internet &Options...', action: () => msgbox(root, { title: 'Internet Options', icon: 'info32', text: 'Your connection to kayzee.xp is excellent.\nNo settings needed.' }) },
+        { label: 'Internet &Options...', action: () => msgbox(root, { title: 'Internet Options', icon: 'info32', text: 'Your connection to satya.xp is excellent.\nNo settings needed.' }) },
       ] },
       { label: '&Help', items: [
-        { label: '&About Kayzee Explorer', action: () => msgbox(root, { title: 'About Kayzee Explorer', icon: 'info32', text: 'Kayzee Explorer, version 1.0\n\nBrowses the projects on www.kayzee.xp.\nThe rest of the internet is out of office today.' }) },
+        { label: '&About Satya Explorer', action: () => msgbox(root, { title: 'About Satya Explorer', icon: 'info32', text: 'Satya Explorer, version 1.0\n\nBrowses the projects on www.satya.xp.\nThe rest of the internet is out of office today.' }) },
       ] },
     ], { logo: false });
     const throbber = h('span', { class: 'br-throbber', 'aria-hidden': 'true', html: throbberSVG() });
@@ -125,6 +125,10 @@ export default {
     }
     function openFromHere(p) {
       if (detectType(p) !== 'page') { openProject(ctx, p); return; }
+      if (/^https?:\/\/(?:www\.)?instagram\.com\/reel\//i.test(embedSrc(p.url))) {
+        window.open(embedSrc(p.url), '_blank', 'noopener,noreferrer');
+        return;
+      }
       nav({ kind: 'project', id: p.id });
     }
     function refresh() { const e = cur(); if (e) show(e); }
@@ -170,7 +174,7 @@ export default {
       tools.btns.stop.disabled = !loading;
     }
     function setZone(internet) {
-      zone.innerHTML = internet ? `${iconSVG('globe', 16)}<span>Internet</span>` : `${iconSVG('computer', 16)}<span>Kayzee XP</span>`;
+      zone.innerHTML = internet ? `${iconSVG('globe', 16)}<span>Internet</span>` : `${iconSVG('computer', 16)}<span>Satya XP</span>`;
     }
 
     // ---------------------------------------------------------------- pages
@@ -179,7 +183,7 @@ export default {
       if (frame) { frame.remove(); frame = null; }
       view.textContent = '';
       addr.set(urlOf(e), e.kind === 'project' ? 'web' : 'computer');
-      ctx.setTitle(`${titleOf(e)} - Kayzee Explorer`);
+      ctx.setTitle(`${titleOf(e)} - Satya Explorer`);
       if (e.kind === 'project') {
         const p = projectOf(e);
         if (!p) { view.append(errorPage(urlOf(e))); setZone(false); setStatus('Done'); updateButtons(); return; }
@@ -229,7 +233,7 @@ export default {
       page.append(
         h('header', { class: 'br-home-head' },
           h('div', { class: 'br-home-mark', html: throbberSVG() }),
-          h('div', {}, h('h1', { text: 'Projects home' }), h('p', { text: 'Campaign, event and brand work by Kshitiz Mittal. Pick a project to open it here.' }))));
+          h('div', {}, h('h1', { text: 'Projects home' }), h('p', { text: 'Creative work by Satya. Pick a project to open it here.' }))));
       const grid = h('div', { class: 'br-cards' });
       if (!loaded) grid.append(h('p', { class: 'br-muted', text: 'Loading projects...' }));
       else if (!list.length) grid.append(h('p', { class: 'br-muted', text: 'No projects are published yet. Check back soon.' }));
@@ -253,23 +257,23 @@ export default {
           link('My Resume', () => ctx.openApp('resume'), 'Open My Resume'), ' · ',
           link('About Me', () => ctx.openApp('about'), 'Open About Me'), ' · ',
           link('Contact Me', () => ctx.openApp('contact'), 'Open Mail')),
-        h('footer', { class: 'br-foot', text: 'www.kayzee.xp · Best viewed with Kayzee Explorer at any resolution' }));
+        h('footer', { class: 'br-foot', text: 'www.satya.xp · Best viewed with Satya Explorer at any resolution' }));
       return page;
     }
     function errorPage(address) {
       const page = h('div', { class: 'br-page br-error' });
       page.append(
         h('div', { class: 'br-err-head' }, h('span', { class: 'br-err-ico', html: errorPageIcon() }), h('h1', { text: 'This page cannot be displayed' })),
-        h('p', { text: 'The page you asked for isn\'t on the kayzee.xp network. Kayzee Explorer can only show pages on www.kayzee.xp.' }),
+        h('p', { text: 'The page you asked for isn\'t on the satya.xp network. Satya Explorer can only show pages on www.satya.xp.' }),
         h('p', { class: 'br-err-addr' }, h('span', { text: 'Address: ' }), h('code', { text: address || '(blank)' })),
         h('hr'),
         h('p', { text: 'Please try the following:' }),
         h('ul', {},
           h('li', {}, 'Click the ', link('Home', () => nav({ kind: 'home' }), HOME_URL), ' button to see every project.'),
-          h('li', {}, 'Check the address for typing mistakes. Project pages look like ', h('code', { text: 'www.kayzee.xp/projects/…' }), '.'),
+          h('li', {}, 'Check the address for typing mistakes. Project pages look like ', h('code', { text: 'www.satya.xp/projects/…' }), '.'),
           h('li', {}, 'Click the ', link('Back', () => go(-1), 'Go back'), ' button to try another link.'),
           h('li', {}, 'Looking for the person behind all this? Try ', link('Contact Me', () => ctx.openApp('contact'), 'Open Mail'), '.')),
-        h('p', { class: 'br-err-small', text: 'Cannot find server · Kayzee Explorer' }));
+        h('p', { class: 'br-err-small', text: 'Cannot find server · Satya Explorer' }));
       return page;
     }
     function stoppedPage() {

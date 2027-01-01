@@ -42,7 +42,7 @@ export function validateSite(input) {
   if (email && (email.length > LIMITS.contactEmail || !EMAIL_RE.test(email))) errors.push('settings.contactEmail is not a valid email address');
   settings.contactEmail = email;
 
-  for (const k of ['linkedin', 'resumePdfUrl']) {
+  for (const k of ['resumePdfUrl']) {
     const raw = clean(sIn[k]);
     if (!raw) { settings[k] = ''; continue; }
     const u = normalizeUrl(raw);
