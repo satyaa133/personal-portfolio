@@ -531,10 +531,6 @@ export function createShell(stage, wm) {
   addEventListener('message', (e) => {
     const d = e.data;
     if (e.origin !== location.origin || !d) return;
-    if (d.kz === 'tod' && ['day', 'sunset', 'night'].includes(d.value)) {
-      stage.setTimeOfDay(d.value, { remember: false });
-      return;
-    }
     if (d.kz !== 'open' || typeof d.id !== 'string' || !desktopOn) return;
     if (d.id === 'browser' && d.args && typeof d.args.projectId === 'string') { openProjectById(d.args.projectId.slice(0, 80)); return; }
     if (!APPS.includes(d.id) && !['games', 'welcome'].includes(d.id)) return;

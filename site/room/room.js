@@ -53,37 +53,6 @@ const [meta, gltf, texA] = await Promise.all([
   loadTex('/room/projA.jpg').then((t) => { prog.a = 1; showP(); return t; }),
 ]);
 
-const THEME_NAMES = ['day', 'sunset', 'night'];
-function timeTheme() {
-  const forced = String(params.get('tod') || '').toLowerCase();
-  if (THEME_NAMES.includes(forced)) return forced;
-  const hour = new Date().getHours();
-  if (hour >= 6 && hour < 17) return 'day';
-  if (hour >= 17 && hour < 20) return 'sunset';
-  return 'night';
-}
-let roomTheme = timeTheme();
-const THEME = {
-  day: { color: [1, 1, 1], exposure: 1, beam: 1, dust: 1, glow: 1, background: 0x140c07 },
-  sunset: { color: [1.08, 0.79, 0.58], exposure: 0.78, beam: 0.72, dust: 0.82, glow: 1.28, background: 0x24100d },
-  night: { color: [0.48, 0.58, 0.92], exposure: 0.46, beam: 0.18, dust: 0.42, glow: 1.62, background: 0x050912 },
-};
-let themeState = THEME[roomTheme];
-document.documentElement.dataset.tod = roomTheme;
-scene.background.setHex(themeState.background);
-function applyRoomTheme(name) {
-  if (!THEME[name]) return;
-  roomTheme = name;
-  themeState = THEME[name];
-  document.documentElement.dataset.tod = name;
-  scene.background.setHex(themeState.background);
-  roomMat.uniforms.uTheme.value.set(...themeState.color);
-  roomMat.uniforms.uExposure.value = themeState.exposure;
-  beamMat.uniforms.uStrength.value = Number(params.get('beam') || 0.05) * themeState.beam;
-  dustMat.uniforms.uStrength.value = themeState.dust;
-  glowMat.uniforms.uStrength.value = themeState.glow;
-  try { localStorage.setItem('kz.room-tod', name); } catch (_) {}
-}
 
 function projector(c) {
   const cam = new THREE.PerspectiveCamera(c.fov, 1, PN, PF);
@@ -97,7 +66,7 @@ const roomMat = new THREE.ShaderMaterial({
   uniforms: { tA: { value: texA }, tAoff: { value: texA }, tB: { value: texA }, uVPa: { value: projA.vp }, uVPb: { value: projB.vp }, tDa: { value: null }, tDb: { value: null },
               uCa: { value: projA.cam.position.clone() }, uCb: { value: projB.cam.position.clone() },
               uMixB: { value: 0 }, uHasB: { value: 0 }, uLamp: { value: 1 }, uHasOff: { value: 0 },
-              uLip: { value: 0 }, uTheme: { value: new THREE.Vector3(...themeState.color) }, uExposure: { value: themeState.exposure },
+              uLip: { value: 0 },
               uScrC: { value: new THREE.Vector3() }, uScrH: { value: new THREE.Vector2(1, 1) },
               uB0: { value: Number(params.get('b0') || 0.004) }, uBs: { value: Number(params.get('bs') || 1.1) } },
   vertexShader: `
@@ -105,7 +74,7 @@ const roomMat = new THREE.ShaderMaterial({
     void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vPa = uVPa * w; vPb = uVPb * w; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `
     uniform sampler2D tA, tAoff, tB, tDa, tDb; uniform float uMixB, uHasB, uLamp, uHasOff, uLip, uB0, uBs;
-    uniform vec3 uCa, uCb, uScrC, uTheme; uniform vec2 uScrH; uniform float uExposure; varying vec4 vPa, vPb; varying vec3 vW;
+    uniform vec3 uCa, uCb, uScrC; uniform vec2 uScrH; varying vec4 vPa, vPb; varying vec3 vW;
     float lin(float d){ return (2.0 * ${PN.toFixed(2)} * ${PF.toFixed(1)}) / (${(PF + PN).toFixed(2)} - (d * 2.0 - 1.0) * ${(PF - PN).toFixed(2)}); }
     // how much depth slack a surface needs: more when the projector sees it at a grazing angle, hardly any when face-on
     // (a small slack keeps thin things like the lamp arm and the lanyard from being painted onto whatever is behind them)
@@ -165,7 +134,6 @@ const roomMat = new THREE.ShaderMaterial({
         float k = (1.0 - smoothstep(0.007, 0.019, o)) * (1.0 - smoothstep(0.03, 0.07, abs(vW.z - uScrC.z)));
         col *= 1.0 - uLip * 0.80 * k;
       }
-      col *= uTheme * uExposure;
       gl_FragColor = vec4(col, 1.0);
     }`,
   side: THREE.DoubleSide,
@@ -259,7 +227,7 @@ const WIN = B([(W.x0 + W.x1) / 2, W.y - 0.04, (W.z0 + W.z1) / 2 + 0.1]);
 const BEAM_LEN = 2.6;
 const beamGroup = new THREE.Group();
 const beamMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uStrength: { value: Number(params.get('beam') || 0.05) * themeState.beam } },
+  uniforms: { uTime: { value: 0 }, uStrength: { value: Number(params.get('beam') || 0.05) } },
   vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
     uniform float uTime, uStrength; varying vec3 vP;
@@ -282,14 +250,14 @@ const beamMat = new THREE.ShaderMaterial({
 }
 // dust: only motes that sit inside the sunbeam (traced back to the window opening)
 const dustMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uStrength: { value: themeState.dust } },
+  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR } },
   vertexShader: `
-    attribute float seed;     uniform float uTime, uDpr, uStrength; varying float vA;
+    attribute float seed;         uniform float uTime, uDpr; varying float vA;
     void main(){
       vec3 p = position;
       p.x += sin(uTime * 0.13 + seed) * 0.04; p.y += sin(uTime * 0.09 + seed * 1.7) * 0.05; p.z += cos(uTime * 0.11 + seed * 0.7) * 0.04;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vA = (0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.5 + fract(seed) * 1.3) + seed * 5.0))) * uStrength;
+      vA = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.5 + fract(seed) * 1.3) + seed * 5.0));
       gl_PointSize = (1.4 + fract(seed * 3.1) * 2.2) * uDpr * (1.3 / -mv.z);
       gl_Position = projectionMatrix * mv;
     }`,
@@ -312,13 +280,13 @@ const dustMat = new THREE.ShaderMaterial({
 }
 // fairy lights: soft twinkling glow on each bulb
 const glowMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uParty: { value: 0 }, uStrength: { value: themeState.glow } },
+  uniforms: { uTime: { value: 0 }, uDpr: { value: DPR }, uParty: { value: 0 } },
   vertexShader: `
     attribute float seed; uniform float uTime, uDpr; varying float vA; varying float vS;
     void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vS = seed;
       vA = 0.55 + 0.45 * sin(uTime * (0.7 + fract(seed) * 1.6) + seed * 9.0);
       gl_PointSize = 26.0 * uDpr * (1.6 / -mv.z); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `  uniform float uParty, uTime, uStrength; varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.2) * vA * 0.55 * (1.0 + uParty * 1.6) * uStrength;
+  fragmentShader: `    uniform float uParty, uTime; varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.2) * vA * 0.55 * (1.0 + uParty * 1.6);
       vec3 c = mix(vec3(1.0, 0.70, 0.36), 0.5 + 0.5 * cos(6.2832 * (vS * 0.37 + uTime * 0.7 + vec3(0.0, 0.33, 0.67))), uParty); gl_FragColor = vec4(c * a, a); }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
@@ -684,10 +652,6 @@ function reveal() {     // the live site goes on the glass only once it has draw
   crt.classList.add('on'); try { iframe.focus(); } catch (_) {}
   revealAt = performance.now(); kick();
 }
-function tellSiteTheme() {
-  if (!iframe) return;
-  try { iframe.contentWindow.postMessage({ kz: 'tod', value: roomTheme }, location.origin); } catch (_) {}
-}
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
   if (e.data.kz === 'ready') { siteReady = true; reveal(); }
@@ -710,7 +674,6 @@ function enter(fast, target) {
   camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt();
   camera.up.copy(su); setFov(sf); camera.position.copy(sp); camera.quaternion.copy(sq); camera.updateMatrixWorld();
   ensureIframe(target);
-  setTimeout(tellSiteTheme, 1200);
   const f = ZF ? null : startFilm('in', fast ? 2.4 : 1);
   zoom = { t0: performance.now(), dur: fast ? 800 : 2000, from: f ? camPos0.clone() : camera.position.clone(), fromLook: lookTarget.clone(), to: p.pos, toLook: p.look, upFrom: camUp.clone(), upTo: UP, fovFrom: roomFov(), fovTo: p.fov, dir: 'in', film: f };
   everZoomed = true; hit('update');
@@ -765,13 +728,6 @@ addEventListener('resize', () => {
   kick();
 });
 
-setInterval(() => {
-  const next = timeTheme();
-  if (next !== roomTheme) {
-    applyRoomTheme(next);
-    tellSiteTheme();
-  }
-}, 60000);
 // the close-up render streams in behind the scenes; the zoom uses it as soon as it is there
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);
