@@ -1,5 +1,6 @@
 // About Me: who Satya is, at a glance, for recruiters.
 import { h, setupRoot, iconSVG } from './projects.kit.js';
+import { iconCanvas } from '../lib/icons.js';
 import resume from '../lib/resume-data.js';
 
 // Original voxel portrait: a photographer holding a camera up to his face.
@@ -32,40 +33,11 @@ const PAL = {
 };
 
 export function drawPortrait(px = 96) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1) || 1;
-  const c = document.createElement('canvas');
-  c.width = px * dpr; c.height = px * dpr;
-  c.style.width = px + 'px'; c.style.height = px + 'px';
+  const c = iconCanvas('avatar', Math.max(1, Math.round(px / 16)), { shadow: false, bevel: true });
+  c.style.width = px + 'px';
+  c.style.height = px + 'px';
   c.setAttribute('role', 'img');
-  c.setAttribute('aria-label', 'Voxel portrait of Satya holding a camera');
-  const g = c.getContext('2d');
-  g.scale(dpr, dpr);
-  // sky + hill backdrop
-  const sky = g.createLinearGradient(0, 0, 0, px);
-  sky.addColorStop(0, '#2f7cf0'); sky.addColorStop(.62, '#8cc3ff'); sky.addColorStop(1, '#d8edff');
-  g.fillStyle = sky; g.fillRect(0, 0, px, px);
-  const cell = Math.floor(px / 22);
-  const cols = Math.ceil(px / cell);
-  for (let x = 0; x < cols; x++) {
-    const top = Math.round(px * 0.66 + Math.sin(x * 0.42 + 1.2) * cell * 1.4);
-    for (let y = top; y < px; y += cell) {
-      g.fillStyle = ((x + Math.floor(y / cell)) % 3 === 0) ? '#46ad35' : '#3c9d2c';
-      g.fillRect(x * cell, y, cell, cell);
-    }
-    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x * cell, top, cell, 1);
-  }
-  // little cloud
-  g.fillStyle = 'rgba(255,255,255,.9)';
-  [[2, 3, 4], [3, 2, 2], [15, 4, 4], [16, 3, 2]].forEach(([x, y, w]) => g.fillRect(x * cell, y * cell, w * cell, cell));
-  // figure
-  const ox = Math.round((px - 20 * cell) / 2), oy = px - 20 * cell;
-  PORTRAIT.forEach((row, r) => [...row].forEach((ch, i) => {
-    const col = PAL[ch]; if (!col) return;
-    const x = ox + i * cell, y = oy + r * cell;
-    g.fillStyle = col; g.fillRect(x, y, cell, cell);
-    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, y, cell, 1);
-    g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, y + cell - 1, cell, 1);
-  }));
+  c.setAttribute('aria-label', 'Voxel portrait of Satya');
   return c;
 }
 

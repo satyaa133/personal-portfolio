@@ -619,27 +619,27 @@ export function buildPinball() {
   return flat(rows, { K: '#3c424c', W: '#ffffff', s: '#d6dbe2', S: '#9aa3ae', R: '#d8302a', y: '#ffd23a' });
 }
 
-// voxel portrait for the login / Start menu tile (original, not a likeness)
+// voxel portrait for the login / Start menu tile
 export function buildAvatar() {
   const rows = [
-    'ssssssssssssssss',
-    'ssssshhhhhhsssss',
-    'sssshhhhhhhhhsss',
-    'ssshhhhhhhhhhhss',
-    'ssshhFFFFFFFhhss',
-    'ssshFFFFFFFFFhss',
-    'ssshFeeFFFeeFhss',
-    'sssFFkFFFFFkFFss',
-    'sssFFFFFnFFFFFss',
-    'ssssFFFFnnFFFsss',
-    'ssssFbFmmmFbFsss',
-    'sssssbbbbbbbssss',
-    'sssscccFFFcccsss',
-    'ssccccccWcccccss',
-    'scccccccWccccccs',
-    'ccccccccWccccccc',
+    '................',
+    '.....KKKKKK.....',
+    '....KWWWWWWK....',
+    '...KWWWWWWWWK...',
+    '...KWFFFFFFFFK..',
+    '...KFFFFFFFFFK..',
+    '..KFFeFFFFeFFFK.',
+    '..KFFkFFFFkFFFK.',
+    '..KFFFKnnFFFFFK.',
+    '..KFFFFnnFFFFFK.',
+    '..KFFFmmmmFFFFK.',
+    '..KFFFbbbbFFFFK.',
+    '..KKKcccccKKKK..',
+    '...KKccWccKKK...',
+    '....KKKKKKKK....',
+    '................',
   ];
-  return flat(rows, { s: '#8ec3f5', h: '#1d1410', F: '#c98d62', e: '#3a2618', k: '#1a1a1a', n: '#a8714a', m: '#8a3b2e', b: '#3b2a20', c: '#f4f4f0', W: '#c9ccd2' });
+  return flat(rows, { K: '#26384f', W: '#f7f3e6', F: '#c98d62', e: '#3a2618', k: '#1a1a1a', n: '#a8714a', m: '#8a3b2e', b: '#3b2a20', c: '#f4f4f0' });
 }
 
 // boot / login logo: a window frame opening onto the hill (four panes: sky, cloud, hill, grass)
