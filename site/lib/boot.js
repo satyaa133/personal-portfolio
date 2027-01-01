@@ -48,7 +48,7 @@ function paintAll() {
   document.querySelectorAll('.kz-flag').forEach((el) => paintFlag(el, 8));
   document.querySelectorAll('.tp-ico[data-ico]').forEach((el) => { if (!el.firstChild) el.appendChild(iconCanvas(el.dataset.ico, 2, { shadow: true })); });
   document.querySelectorAll('.kz-logo').forEach((el) => paintLogo(el, el.classList.contains('small') ? 4 : 6));
-  document.querySelectorAll('.kz-avatar').forEach((el) => paintLogo(el, 4));
+  document.querySelectorAll('.kz-avatar').forEach((el) => paintAvatar(el));
   const off = document.querySelector('.off-ico');
   if (off && !off.firstChild) off.appendChild(iconCanvas('power', 2, { shadow: false }));
 }

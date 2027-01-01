@@ -2,7 +2,7 @@
 // and the small programs core owns (Welcome dialog, Games folder, error box, Display Properties).
 import { APPS } from './apps/index.js';
 import { iconCanvas } from './lib/icons.js';
-import { paintLogo } from './lib/boot.js';
+import { paintLogo, paintAvatar } from './lib/boot.js';
 
 const params = new URLSearchParams(location.search);
 const store = {
@@ -440,7 +440,7 @@ export function createShell(stage, wm) {
         <button type="button" class="sm-off" data-a="logoff"><span></span>Log Off</button>
         <button type="button" class="sm-off" data-a="turnoff"><span></span>Turn Off</button>
       </div>`;
-    const pic = el.querySelector('.sm-pic'); paintLogo(pic, 3);
+    const pic = el.querySelector('.sm-pic'); paintAvatar(pic, 3);
     const left = el.querySelector('.sm-left'), right = el.querySelector('.sm-right');
     const item = (parent, id, label, sub, big, iconKey) => {
       const b = h('button', 'sm-item' + (big ? ' big' : ''));
