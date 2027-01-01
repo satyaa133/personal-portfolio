@@ -19,6 +19,15 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="xp.css">
 <script>
+  // The public entry point is the room. Keep explicit desktop URLs working.
+  (function () {
+    var params = new URLSearchParams(location.search);
+    if (location.pathname !== '/desktop' && !params.has('desktop') && !params.has('room')) {
+      location.replace('/room');
+    }
+  })();
+</script>
+<script>
   // which screen to paint first: boot (first visit) / login (returning) / direct (deep link) / shot (hero render)
   (function () {
     var q = location.search, mode = 'boot';
