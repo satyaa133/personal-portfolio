@@ -15,7 +15,13 @@ const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');
 // The room is a 2800 px render: past roughly 1560 canvas pixels of height there is no more detail to show, only more
 // work for the graphics card (a 4K or Retina screen would otherwise draw three to four times the pixels for nothing).
-const pickDpr = () => (SHOT ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2, Math.max(0.75, 1560 / innerHeight)));
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const MOBILE_ROOM = COARSE || innerWidth < 768;
+const pickDpr = () => {
+  if (SHOT) return Math.min(devicePixelRatio, 2);
+  const cap = MOBILE_ROOM ? 1 : 1.5;
+  return Math.min(devicePixelRatio, cap, Math.max(0.75, 1560 / innerHeight));
+};
 let DPR = pickDpr();
 const MAX_FOV = 67;                                   // the seat render covers 72°, so every screen shape stays inside it
 const B = (a) => new THREE.Vector3(a[0], a[2], -a[1]); // Blender (x, y, z-up) -> three (x, y-up, z)
@@ -417,7 +423,6 @@ const writeNotes = () => noteTex.forEach((n, i) => drawNote(i, n.text));
 // ---------------------------------------------------------------- things in the room you can click
 const hint = document.getElementById('hint'), crt = document.getElementById('crt'), poster = document.getElementById('poster');
 const tip = document.getElementById('tip'), toastEl = document.getElementById('toast');
-const COARSE = matchMedia('(pointer: coarse)').matches;
 if (COARSE) hint.textContent = 'Tap the computer to power on';
 const PHONE = Math.min(innerWidth, innerHeight) < 620 || (COARSE && innerWidth < 900);
 if (PHONE) document.body.classList.add('phone');
@@ -771,6 +776,19 @@ const ZF = Number(params.get('zf') || 0);   // debugging: hold the zoom part-way
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const t0 = performance.now();
 let last = t0, running = false, firstFrame = true, halfTick = false, lipCur = 0;
+const perfSamples = [];
+let perfCheckAt = t0;
+function setRoomDpr(next) {
+  next = Math.max(MOBILE_ROOM ? 0.75 : 0.75, Math.min(MOBILE_ROOM ? 1 : 1.5, next));
+  if (Math.abs(next - DPR) < 0.01) return;
+  DPR = next;
+  renderer.setPixelRatio(DPR);
+  composer.setPixelRatio(DPR);
+  composer.setSize(innerWidth, innerHeight);
+  dustMat.uniforms.uDpr.value = DPR;
+  glowMat.uniforms.uDpr.value = DPR;
+  renderer.setSize(innerWidth, innerHeight);
+}
 const look = new THREE.Vector3(), par = new THREE.Vector3();
 setTimeout(() => { if (bootT < 0) { bootT = 0; power = 0.001; } }, SHOT ? 0 : 900);
 setTimeout(() => { if (!zoom && !zoomed) hint.classList.add('on'); }, 2400);
@@ -781,6 +799,16 @@ function frame(now) {
   if (!SHOT && !firstFrame && !zoom && !zoomed && now - lastInput > 1500 && (halfTick = !halfTick)) { requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = (now - t0) / 1000;
+  if (!SHOT && !zoom && !zoomed && now - perfCheckAt > 1000) {
+    perfSamples.push(dt);
+    if (perfSamples.length > 90) perfSamples.shift();
+    if (perfSamples.length === 90) {
+      const avg = perfSamples.reduce((a, b) => a + b, 0) / perfSamples.length;
+      if (avg > 1 / 30 && DPR > 0.75) setRoomDpr(DPR - 0.25);
+      perfSamples.length = 0;
+    }
+    perfCheckAt = now;
+  }
   if (bootT >= 0) { bootT += SHOT ? 6 : dt; power = Math.min(1, power + dt * 1.6); if (SHOT) power = 1; }
   const wasSaver = saver; saver = !zoom && !zoomed && now - lastInput > 45000 && !lane.classList.contains('on') && !lb.classList.contains('on');
   if (saver && !wasSaver) found('screensaver');
