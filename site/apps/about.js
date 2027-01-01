@@ -1,6 +1,5 @@
 // About Me: who Satya is, at a glance, for recruiters.
 import { h, setupRoot, iconSVG } from './projects.kit.js';
-import { iconCanvas } from '../lib/icons.js';
 import resume from '../lib/resume-data.js';
 
 // Original voxel portrait: a photographer holding a camera up to his face.
@@ -33,12 +32,13 @@ const PAL = {
 };
 
 export function drawPortrait(px = 96) {
-  const c = iconCanvas('avatar', Math.max(1, Math.round(px / 16)), { shadow: false, bevel: true });
-  c.style.width = px + 'px';
-  c.style.height = px + 'px';
-  c.setAttribute('role', 'img');
-  c.setAttribute('aria-label', 'Voxel portrait of Satya');
-  return c;
+  const img = document.createElement('img');
+  img.src = '/profile.jpeg';
+  img.alt = 'Satya Pragyan Barik';
+  img.width = px;
+  img.height = px;
+  img.className = 'profile-avatar';
+  return img;
 }
 
 // small original badge icons for highlight cards

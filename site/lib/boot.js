@@ -23,7 +23,12 @@ export function paintLogo(el, scale) {
 export function paintAvatar(el, scale = 4) {
   if (el.dataset.done) return;
   el.dataset.done = '1';
-  el.appendChild(iconCanvas('avatar', scale, { shadow: false, bevel: true }));
+  const img = document.createElement('img');
+  img.src = '/profile.jpeg';
+  img.alt = 'Satya Pragyan Barik';
+  img.className = 'profile-avatar';
+  img.draggable = false;
+  el.appendChild(img);
 }
 // boot flag: the window-onto-the-hill logo cut into one-pixel columns that ripple like a flag in the wind
 export function paintFlag(el, scale = 8) {
