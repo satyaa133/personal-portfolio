@@ -4,7 +4,7 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/", "destination": "/room/index.html" },
-    { "source": "/desktop", "destination": "/index.html" },
+    { "source": "/desktop", "destination": "/desktop.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/hi/:slug", "destination": "/room" }
   ],
