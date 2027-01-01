@@ -376,6 +376,12 @@ export function embedSrc(raw) {
   return u;
 }
 
+export function instagramEmbedUrl(raw) {
+  const u = embedSrc(raw);
+  const m = u.match(/^https?:\/\/(?:www\.)?instagram\.com\/reel\/([A-Za-z0-9_-]+)\/?/i);
+  return m ? `https://www.instagram.com/reel/${m[1]}/embed/captioned/` : '';
+}
+
 export function detectType(p) {
   if (p.type === 'page' || p.type === 'video' || p.type === 'image') return p.type;
   const u = embedSrc(p.url).toLowerCase();
@@ -394,7 +400,7 @@ export function openProject(ctx, p) {
   const t = detectType(p);
   const url = embedSrc(p.url);
   if (/^https?:\/\/(?:www\.)?instagram\.com\/reel\//i.test(url)) {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    ctx.openApp('browser', { projectId: p.id });
     return;
   }
   if (t === 'video') ctx.openApp('media', { projectId: p.id }, { maximized: true }); // videos open filling the tab

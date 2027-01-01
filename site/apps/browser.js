@@ -2,7 +2,7 @@
 // The real embed URL is never shown in the UI: the address bar and status bar only ever show satya.xp URLs.
 import {
   h, setupRoot, menubar, toolbar, statusbar, addressbar, msgbox, popupMenu, iconSVG,
-  embedSrc, fakeUrl, visibleProjects, detectType, openProject, thumbEl,
+  embedSrc, instagramEmbedUrl, fakeUrl, visibleProjects, detectType, openProject, thumbEl,
 } from './projects.kit.js';
 
 const HOME_URL = 'http://www.satya.xp/';
@@ -126,7 +126,7 @@ export default {
     function openFromHere(p) {
       if (detectType(p) !== 'page') { openProject(ctx, p); return; }
       if (/^https?:\/\/(?:www\.)?instagram\.com\/reel\//i.test(embedSrc(p.url))) {
-        window.open(embedSrc(p.url), '_blank', 'noopener,noreferrer');
+        nav({ kind: 'project', id: p.id });
         return;
       }
       nav({ kind: 'project', id: p.id });
@@ -188,7 +188,7 @@ export default {
         const p = projectOf(e);
         if (!p) { view.append(errorPage(urlOf(e))); setZone(false); setStatus('Done'); updateButtons(); return; }
         setZone(true);
-        const src = embedSrc(p.url);
+        const src = instagramEmbedUrl(p.url) || embedSrc(p.url);
         frame = h('iframe', {
           class: 'xp-iframe br-frame', title: p.title, src,
           allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write',
