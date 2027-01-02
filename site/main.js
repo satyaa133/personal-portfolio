@@ -211,17 +211,17 @@ const ICONS_HERO = [
   { key: 'youtube', label: 'YouTube', at: [800, 800], clear: 44, px: 144, rot: [0.10, -0.42, 0.02] },
   { key: 'bin', label: 'Recycle Bin', at: [1300, 800], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
 ];
-// portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
+// portrait / phone: a 3 x 3 grid (authored in a 390 x 844 frame)
 const ICONS_GRID = [
-  { key: 'music', label: 'My Music', at: [98, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
-  { key: 'resume', label: 'My Resume', at: [292, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
-  { key: 'games', label: 'Games', at: [98, 318], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
-  { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
-  { key: 'projects', label: 'My Projects', at: [98, 516], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
-  { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
-  { key: 'instagram', label: 'Instagram', at: [98, 690], clear: 44, px: 82, rot: [0.10, -0.42, -0.02] },
-  { key: 'youtube', label: 'YouTube', at: [292, 690], clear: 44, px: 82, rot: [0.10, -0.42, 0.02] },
-  { key: 'bin', label: 'Recycle Bin', at: [196, 772], ground: true, px: 94, rot: [0.03, -0.30, 0.0] },
+  { key: 'music', label: 'My Music', at: [65, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
+  { key: 'resume', label: 'My Resume', at: [195, 150], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
+  { key: 'games', label: 'Games', at: [325, 150], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
+  { key: 'instagram', label: 'Instagram', at: [65, 390], clear: 44, px: 82, rot: [0.10, -0.42, -0.02] },
+  { key: 'projects', label: 'My Projects', at: [195, 390], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
+  { key: 'about', label: 'About Me', at: [325, 390], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
+  { key: 'contact', label: 'Contact Me', at: [65, 630], clear: 44, px: 86, rot: [0.12, -0.45, 0.10] },
+  { key: 'youtube', label: 'YouTube', at: [195, 630], clear: 44, px: 82, rot: [0.10, -0.42, 0.02] },
+  { key: 'bin', label: 'Recycle Bin', at: [325, 630], ground: true, px: 94, rot: [0.03, -0.30, 0.0] },
 ];
 const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', instagram: 'instagram', youtube: 'youtube', bin: 'recycle' };
 const ICON_URL = {
