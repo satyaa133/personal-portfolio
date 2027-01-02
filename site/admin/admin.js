@@ -1,5 +1,5 @@
 // Satya XP Control Panel (admin). Plain ES module, no framework.
-import { normalizeUrl, toEmbedUrl, detectType, providerName, slugify, spotifyPlaylistId, youtubeId } from './embed.js';
+import { normalizeUrl, normalizeImageUrl, toEmbedUrl, detectType, providerName, slugify, spotifyPlaylistId, youtubeId } from './embed.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -507,8 +507,8 @@ pdForm.addEventListener('submit', (e) => {
   const title = f.title.value.trim();
   if (!title) errs.push('Give the project a title.');
   const coverRaw = f.cover.value.trim();
-  const cover = coverRaw ? normalizeUrl(coverRaw) : '';
-  if (coverRaw && !cover) errs.push('The cover image must be an http(s) link.');
+  const cover = coverRaw ? normalizeImageUrl(coverRaw) : '';
+  if (coverRaw && !cover) errs.push('The cover image must be an http(s) link or a site-local image path.');
   if (errs.length) { $('#pd-err').textContent = errs.join(' '); return; }
   const id = uniqueSlug(slugify(f.id.value) || slugify(title), pd.index);
   const p = {

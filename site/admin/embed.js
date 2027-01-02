@@ -28,6 +28,13 @@ export function normalizeUrl(input) {
   return u.href;
 }
 
+/** Return an absolute http(s) URL or a same-site root-relative image path. */
+export function normalizeImageUrl(input) {
+  const s = extractIframeSrc(input);
+  if (/^\/(?!\/)/.test(s) && !/[\\\u0000-\u001F\u007F]/.test(s)) return s;
+  return normalizeUrl(s);
+}
+
 /** YouTube video id from any common YouTube URL form, or null. */
 export function youtubeId(url) {
   let u; try { u = new URL(url); } catch { return null; }

@@ -1,5 +1,5 @@
 // Validate + sanitise the site document before it is stored.
-import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyPlaylistId } from '../../admin/embed.js';
+import { normalizeUrl, normalizeImageUrl, toEmbedUrl, detectType, slugify, spotifyPlaylistId } from '../../admin/embed.js';
 
 export const LIMITS = {
   displayName: 80, nickname: 40, role: 200, location: 120, about: 4000,
@@ -92,8 +92,8 @@ export function validateSite(input) {
     if (!TYPES.includes(type)) errors.push(`${label}.type must be one of ${TYPES.join(', ')}`);
 
     const coverRaw = clean(p.cover);
-    const cover = coverRaw ? normalizeUrl(coverRaw) : '';
-    if (coverRaw && !cover) errors.push(`${label}.cover must be an http(s) image URL`);
+    const cover = coverRaw ? normalizeImageUrl(coverRaw) : '';
+    if (coverRaw && !cover) errors.push(`${label}.cover must be an http(s) image URL or a site-local image path`);
     else if (cover.length > LIMITS.url) errors.push(`${label}.cover is too long`);
 
     // Slug: from given id, else from title. Unique: append -2, -3 ...

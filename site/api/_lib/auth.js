@@ -4,12 +4,11 @@ import { cookies, isProd, sameOrigin, send } from './http.js';
 
 export const COOKIE = 'kxp_admin';
 export const COOKIE_PATH = '/api/admin';
-export const SESSION_DAYS = 7;
+export const SESSION_MINUTES = 30;
 // "This browser is the owner's": set at log on, only ever sent to /api/hit so his own visits are not counted.
 // It grants nothing; it is signed with a different key than the session token.
 export const OWNER_COOKIE = 'kxp_owner';
 export const OWNER_PATH = '/api/hit';
-export const OWNER_DAYS = 180;
 
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
 
@@ -35,8 +34,8 @@ function sign(payload) {
   return createHmac('sha256', secret()).update(payload).digest('base64url');
 }
 
-export function makeToken(days = SESSION_DAYS) {
-  const exp = Date.now() + days * 864e5;
+export function makeToken(minutes = SESSION_MINUTES) {
+  const exp = Date.now() + minutes * 60_000;
   const payload = b64u(JSON.stringify({ v: 1, exp, n: b64u(randomBytes(9)) }));
   return { token: `${payload}.${sign(payload)}`, exp };
 }
@@ -59,10 +58,10 @@ export function sessionCookie(token, maxAgeSec) {
   const parts = [
     `${COOKIE}=${token}`,
     `Path=${COOKIE_PATH}`,
-    `Max-Age=${maxAgeSec}`,
     'HttpOnly',
     'SameSite=Strict',
   ];
+  if (maxAgeSec != null) parts.push(`Max-Age=${maxAgeSec}`);
   if (isProd()) parts.push('Secure');
   return parts.join('; ');
 }
@@ -80,15 +79,20 @@ function signOwner(payload) {
   return createHmac('sha256', key).update(payload).digest('base64url');
 }
 
-export function ownerCookie(days = OWNER_DAYS) {
-  const payload = b64u(JSON.stringify({ v: 1, exp: Date.now() + days * 864e5 }));
+export function ownerCookie() {
+  const payload = b64u(JSON.stringify({ v: 1, exp: Date.now() + SESSION_MINUTES * 60_000 }));
   const parts = [
     `${OWNER_COOKIE}=${payload}.${signOwner(payload)}`,
     `Path=${OWNER_PATH}`,
-    `Max-Age=${days * 86400}`,
     'HttpOnly',
     'SameSite=Strict',
   ];
+  if (isProd()) parts.push('Secure');
+  return parts.join('; ');
+}
+
+export function clearOwnerCookie() {
+  const parts = [`${OWNER_COOKIE}=`, `Path=${OWNER_PATH}`, 'Max-Age=0', 'HttpOnly', 'SameSite=Strict'];
   if (isProd()) parts.push('Secure');
   return parts.join('; ');
 }

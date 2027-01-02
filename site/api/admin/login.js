@@ -1,5 +1,5 @@
 // POST /api/admin/login {password} -> sets the session cookie (and the owner marker read by /api/hit)
-import { configured, passwordMatches, makeToken, sessionCookie, ownerCookie, SESSION_DAYS } from '../_lib/auth.js';
+import { configured, passwordMatches, makeToken, sessionCookie, ownerCookie } from '../_lib/auth.js';
 import { send, methodNotAllowed, jsonBody, isJson, clientIp, rateLimiter, sameOrigin, sleep } from '../_lib/http.js';
 
 const limiter = rateLimiter({ limit: 8, windowMs: 15 * 60_000 });
@@ -21,5 +21,5 @@ export default async function handler(req, res) {
   }
   limiter.clear(ip);
   const { token, exp } = makeToken();
-  send(res, 200, { ok: true, exp }, { 'Set-Cookie': [sessionCookie(token, SESSION_DAYS * 86400), ownerCookie()] });
+  send(res, 200, { ok: true, exp }, { 'Set-Cookie': [sessionCookie(token), ownerCookie()] });
 }
