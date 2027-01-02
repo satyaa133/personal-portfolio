@@ -8,6 +8,7 @@ import typerIcon from '../apps/typer.icon.js';
 const BUILD = {
   about: S.buildMonitor, resume: S.buildDoc, projects: S.buildFolder, music: S.buildCD, contact: S.buildEnvelope,
   games: S.buildJoystick, recycle: S.buildBin, bin: S.buildBin,
+  instagram: S.buildInstagram, youtube: S.buildYouTube,
   notepad: S.buildNotepad, paint: S.buildPaint, browser: S.buildBrowser, media: S.buildMedia,
   mines: S.buildMines, solitaire: S.buildSolitaire, pinball: S.buildPinball, folder: S.buildFolderPlain,
   snake: () => S.buildFromRows(snakeIcon), inbox: () => S.buildFromRows(inboxIcon), reversi: () => S.buildFromRows(reversiIcon), typer: () => S.buildFromRows(typerIcon),

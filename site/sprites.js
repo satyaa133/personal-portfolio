@@ -91,6 +91,58 @@ const C = {
   outline: '#3b3f47',
 };
 
+export function buildInstagram() {
+  const rows = [
+    '....OOOOOOO....',
+    '..OOFFFFFFFOO..',
+    '.OFF.......FFO.',
+    'OF...........FO',
+    'OF..FFFFFFF..FO',
+    'OF.F.......F.FO',
+    'OF.F..KKK..F.FO',
+    'OF.F.KKKKK.F.FO',
+    'OF.F..KKK..F.FO',
+    'OF.F.......F.FO',
+    'OF..FFFFFFF..FO',
+    'OF...........FO',
+    '.OFF.......FFO.',
+    '..OOFFFFFFFOO..',
+    '....OOOOOOO....',
+  ];
+  return new Vox().sprite(rows, {
+    O: '#5b214e',
+    F: '#e1306c',
+    K: '#fff',
+  }, { z0: 0, z1: 4 });
+}
+
+export function buildYouTube() {
+  const rows = [
+    '.....OOOOOOO.....',
+    '...OOFFFFFFFOO...',
+    '..OFF........FFO.',
+    '.OFF..........FFO',
+    'OF..............FO',
+    'OF..............FO',
+    'OF....WWW.......FO',
+    'OF...WWWWW......FO',
+    'OF..WWWWWWW.....FO',
+    'OF...WWWWW......FO',
+    'OF....WWW.......FO',
+    'OF..............FO',
+    'OF..............FO',
+    '.OFF..........FFO',
+    '..OFF........FFO.',
+    '...OOFFFFFFFOO...',
+    '.....OOOOOOO.....',
+  ];
+  return new Vox().sprite(rows, {
+    O: '#7a1515',
+    F: '#ff0033',
+    W: '#fff',
+  }, { z0: 0, z1: 4 });
+}
+
 // ---------------------------------------------------------------- My Projects: yellow folder with a sheet inside
 export function buildFolder() {
   const rows = [

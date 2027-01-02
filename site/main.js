@@ -201,13 +201,15 @@ const cssScene = new THREE.Scene();
 // My Resume and My Projects are the two things a recruiter came for, so they are the biggest icons on the hill;
 // the rest are a little smaller than they were so those two read first.
 const ICONS_HERO = [
-  { key: 'music', label: 'My Music', at: [296, 222], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
+  { key: 'music', label: 'My Music', at: [90, 170], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
   { key: 'resume', label: 'My Resume', at: [1050, 150], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [1330, 172], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [1392, 384], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
-  { key: 'projects', label: 'My Projects', at: [292, 540], clear: 150, px: 216, rot: [0.12, -0.40, -0.04] },
+  { key: 'projects', label: 'My Projects', at: [90, 590], clear: 150, px: 216, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [1306, 708], clear: 34, px: 164, rot: [0.10, -0.62, 0.0] },
-  { key: 'bin', label: 'Recycle Bin', at: [190, 914], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
+  { key: 'instagram', label: 'Instagram', at: [90, 390], clear: 44, px: 144, rot: [0.10, -0.42, -0.02] },
+  { key: 'youtube', label: 'YouTube', at: [970, 760], clear: 44, px: 144, rot: [0.10, -0.42, 0.02] },
+  { key: 'bin', label: 'Recycle Bin', at: [90, 860], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
 ];
 // portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
 const ICONS_GRID = [
@@ -217,9 +219,15 @@ const ICONS_GRID = [
   { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
   { key: 'projects', label: 'My Projects', at: [98, 516], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
-  { key: 'bin', label: 'Recycle Bin', at: [96, 772], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
+  { key: 'instagram', label: 'Instagram', at: [98, 690], clear: 44, px: 82, rot: [0.10, -0.42, -0.02] },
+  { key: 'youtube', label: 'YouTube', at: [292, 690], clear: 44, px: 82, rot: [0.10, -0.42, 0.02] },
+  { key: 'bin', label: 'Recycle Bin', at: [196, 772], ground: true, px: 94, rot: [0.03, -0.30, 0.0] },
 ];
-const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', bin: 'recycle' };
+const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', instagram: 'instagram', youtube: 'youtube', bin: 'recycle' };
+const ICON_URL = {
+  instagram: 'https://www.instagram.com/militaryaspirant13/',
+  youtube: 'https://www.youtube.com/@militaryaspirant13',
+};
 const ICONS = (GRID ? ICONS_GRID.map((ic) => {
   const gx = VW / 390, gy = VH / 844, gs = Math.min(1.6, Math.max(0.8, Math.min(gx, gy)));
   return { ...ic, at: [ic.at[0] * gx, ic.at[1] * gy], px: ic.px * gs };
@@ -284,6 +292,7 @@ ICONS.forEach((ic, i) => {
   const app = ICON_APP[ic.key];
   const el = document.createElement('div');
   el.className = 'label' + (ic.sel ? ' sel' : '');
+  if (ic.key === 'instagram' || ic.key === 'youtube') el.classList.add('social-link');
   el.textContent = ic.label;
   el.tabIndex = 0;
   el.setAttribute('role', 'button');
@@ -295,7 +304,7 @@ ICONS.forEach((ic, i) => {
   if (ic.ground) lo.position.copy(screenToWorld(ic.at[0] + ic.px * 0.5 + 58 * KS, maxY - ic.px * 0.32, ic.L));
   else lo.position.copy(screenToWorld(sx, maxY + 7 + 11 * Math.pow(D / ic.L, 0.12), ic.L - vm.d * 0.5));
   labelScene.add(lo);
-  const o = { g, lo, el, ic, vm, app, i, hover: 0, hoverT: 0, lift: 16 * ic.L / D * KS, sel: !!ic.sel };
+  const o = { g, lo, el, ic, vm, app, i, hover: 0, hoverT: 0, lift: 16 * ic.L / D * KS, social: ic.key === 'instagram' || ic.key === 'youtube', sel: !!ic.sel };
   pick.userData.icon = o;
   pickBoxes.push(pick);
   iconObjs.push(o);
@@ -487,6 +496,7 @@ function update(t) {
     const u = o.g.userData;
     o.g.position.y = u.base.y + Math.sin(t * 1.1 + u.phase) * u.bob + o.hover * o.lift;
     o.g.rotation.y = o.ic.rot[1] + Math.sin(t * 0.5 + u.phase) * 0.06;
+    if (o.social) o.g.scale.setScalar(1 + o.hover * 0.08);
   }
 }
 function renderFx() {
@@ -581,6 +591,16 @@ function iconFrom(app) {
 function openIcon(o) {
   selectIcon(o);
   Sound.play('click');
+  if (ICON_URL[o.app]) {
+    const a = document.createElement('a');
+    a.href = ICON_URL[o.app];
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    return;
+  }
   handlers.openIcon && handlers.openIcon(o.app, iconFrom(o.app));
 }
 let lastDown = { o: null, t: 0 };

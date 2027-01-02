@@ -1,10 +1,13 @@
 // GET /api/admin/oembed?url=<link or iframe code>
 // -> { url, embedUrl, type, provider, title, thumbnail, description }
 // Best effort: YouTube/Vimeo oEmbed, otherwise read og:/twitter:/<title> from the page HTML.
+import http from 'node:http';
+import https from 'node:https';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { Readable } from 'node:stream';
 import { requireAdmin } from '../_lib/auth.js';
-import { send, methodNotAllowed, query, fetchT, readCapped } from '../_lib/http.js';
+import { send, methodNotAllowed, query, readCapped } from '../_lib/http.js';
 import { normalizeUrl, toEmbedUrl, detectType, providerName, youtubeId, vimeoId } from '../../admin/embed.js';
 
 const UA = 'Mozilla/5.0 (compatible; SatyaXP-preview/1.0; +https://www.satya.xp)';
@@ -26,6 +29,41 @@ async function assertPublicHost(u) {
   if (/^localhost$|\.localhost$|\.local$|\.internal$/i.test(host)) throw new Error('blocked_host');
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (!addrs.length || addrs.some((a) => privateIp(a.address))) throw new Error('blocked_host');
+  return addrs[0].address;
+}
+
+function pinnedGet(u, address, accept) {
+  const mod = u.protocol === 'https:' ? https : http;
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  const hostHeader = isIP(host) === 6 ? `[${host}]` : host;
+  const headers = {
+    'User-Agent': UA,
+    Accept: accept,
+    'Accept-Language': 'en',
+    Host: u.port ? `${hostHeader}:${u.port}` : hostHeader,
+  };
+  return new Promise((resolve, reject) => {
+    const req = mod.request({
+      protocol: u.protocol,
+      hostname: address,
+      port: u.port || undefined,
+      servername: mod === https ? host : undefined,
+      method: 'GET',
+      path: u.pathname + u.search,
+      headers,
+      rejectUnauthorized: true,
+    }, (incoming) => {
+      const response = new Response(Readable.toWeb(incoming), {
+        status: incoming.statusCode,
+        statusText: incoming.statusMessage,
+        headers: incoming.headers,
+      });
+      resolve(response);
+    });
+    req.setTimeout(5000, () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+    req.end();
+  });
 }
 
 /** GET with manual redirects (each hop checked against private networks). */
@@ -33,8 +71,8 @@ async function safeGet(url, accept, maxHops = 4) {
   let u = new URL(url);
   for (let hop = 0; hop <= maxHops; hop++) {
     if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('bad_protocol');
-    await assertPublicHost(u);
-    const r = await fetchT(u.href, { redirect: 'manual', headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'en' } }, 5000);
+    const address = await assertPublicHost(u);
+    const r = await pinnedGet(u, address, accept);
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
       r.body?.cancel().catch(() => {});
       u = new URL(r.headers.get('location'), u);

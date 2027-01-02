@@ -100,6 +100,17 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
   text-shadow: 1px 1px 0 rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.95), 0 0 5px rgba(0,10,40,.75), 0 0 12px rgba(0,10,40,.45);
 }
 .label.sel { background: #2f62c9; border: 1px dotted rgba(255,255,255,.7); text-shadow: none; }
+.label.social-link {
+  font-weight: bold;
+  transition: color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.label.social-link.hover,
+.label.social-link:focus-visible {
+  color: #fff;
+  background: rgba(18, 88, 220, .82);
+  box-shadow: 0 0 14px rgba(255,255,255,.55);
+  transform: translateY(-2px);
+}
 
 /* ------------------------------------------------------------ taskbar slab */
 #taskbar {
