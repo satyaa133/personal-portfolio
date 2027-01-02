@@ -201,15 +201,15 @@ const cssScene = new THREE.Scene();
 // My Resume and My Projects are the two things a recruiter came for, so they are the biggest icons on the hill;
 // the rest are a little smaller than they were so those two read first.
 const ICONS_HERO = [
-  { key: 'music', label: 'My Music', at: [520, 250], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
+  { key: 'music', label: 'My Music', at: [300, 250], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
   { key: 'resume', label: 'My Resume', at: [800, 250], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
-  { key: 'games', label: 'Games', at: [1080, 250], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
-  { key: 'instagram', label: 'Instagram', at: [520, 525], clear: 44, px: 144, rot: [0.10, -0.42, -0.02] },
+  { key: 'games', label: 'Games', at: [1300, 250], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
+  { key: 'instagram', label: 'Instagram', at: [300, 525], clear: 44, px: 144, rot: [0.10, -0.42, -0.02] },
   { key: 'projects', label: 'My Projects', at: [800, 525], clear: 150, px: 216, rot: [0.12, -0.40, -0.04] },
-  { key: 'about', label: 'About Me', at: [1080, 525], clear: 34, px: 164, rot: [0.10, -0.62, 0.0] },
-  { key: 'contact', label: 'Contact Me', at: [520, 800], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
+  { key: 'about', label: 'About Me', at: [1300, 525], clear: 34, px: 164, rot: [0.10, -0.62, 0.0] },
+  { key: 'contact', label: 'Contact Me', at: [300, 800], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
   { key: 'youtube', label: 'YouTube', at: [800, 800], clear: 44, px: 144, rot: [0.10, -0.42, 0.02] },
-  { key: 'bin', label: 'Recycle Bin', at: [1080, 800], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
+  { key: 'bin', label: 'Recycle Bin', at: [1300, 800], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
 ];
 // portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
 const ICONS_GRID = [
